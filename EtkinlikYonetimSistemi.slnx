@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="EtkinlikYonetim.Business/EtkinlikYonetim.Business.csproj" />
+  <Project Path="EtkinlikYonetim.Core/EtkinlikYonetim.Core.csproj" />
+  <Project Path="EtkinlikYonetim.DataAccess/EtkinlikYonetim.DataAccess.csproj" />
+  <Project Path="EtkinlikYonetim.UI/EtkinlikYonetim.UI.csproj" />
+</Solution>
