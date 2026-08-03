@@ -1,4 +1,9 @@
+using Microsoft.EntityFrameworkCore;
+using EtkinlikYonetim.DataAccess.Context;
 var builder = WebApplication.CreateBuilder(args);
+
+builder.Services.AddDbContext<EtkinlikDbContext>(options =>
+    options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
 // Add services to the container.
 builder.Services.AddControllersWithViews();
