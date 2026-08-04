@@ -4,18 +4,19 @@ namespace EtkinlikYonetim.Core.Entities
 {
     public class Etkinlik
     {
+        public bool Durum { get; set; } = true;
         public int Id { get; set; }
-        public string Baslik { get; set; } = string.Empty; // Max 255 karakter olacak
-        public string KisaAciklama { get; set; } = string.Empty; // Max 512 karakter olacak
-        public string UzunAciklama { get; set; } = string.Empty; // HTML formatında tutulacak
+        public string Baslik { get; set; } = string.Empty;
+        public string? KisaAciklama { get; set; }
+        public string? UzunAciklama { get; set; }
         public DateTime BaslangicTarihi { get; set; }
-        public DateTime BitisTarihi { get; set; }
-        public string ResimYolu { get; set; } = string.Empty; // Max 2 MB görsel kontrolü yapılacak
-        public bool Durum { get; set; } = true; // Aktif-Pasif kontrolü
-        public DateTime KayitTarihi { get; set; } = DateTime.Now;
+        public DateTime? BitisTarihi { get; set; }
+        public string? Konum { get; set; }
+        public string? Kategori { get; set; }
+        public string? ResimYolu { get; set; }
 
-        // Foreign Key: Etkinliği ekleyen kullanıcı ilişkisi
-        public int OlusturanKullaniciId { get; set; }
-        public Kullanici OlusturanKullanici { get; set; } = null!;
+        
+        public int? OlusturanKullaniciId { get; set; } 
+        public Kullanici? OlusturanKullanici { get; set; } 
     }
 }

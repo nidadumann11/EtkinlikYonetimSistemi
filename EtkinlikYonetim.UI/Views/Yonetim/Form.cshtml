@@ -1,0 +1,88 @@
+@model EtkinlikYonetim.Core.Entities.Etkinlik
+
+@{
+    ViewData["Title"] = Model?.Id > 0 ? "Etkinlik Düzenle" : "Yeni Etkinlik Ekle";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="container mt-4">
+    <h2>@(Model?.Id > 0 ? "Etkinlik Düzenle" : "Yeni Etkinlik Ekle")</h2>
+    <hr />
+
+    @if (ViewBag.Hata != null)
+    {
+        <div class="alert alert-danger">
+            @ViewBag.Hata
+        </div>
+    }
+
+    <form asp-action="Kaydet" method="post" enctype="multipart/form-data">
+        
+        <!-- TEK FORM MANTIĞI İÇİN GİZLİ ALANLAR -->
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ResimYolu" />
+
+        <div class="mb-3">
+            <label asp-for="Baslik" class="form-label">Etkinlik Başlığı</label>
+            <input asp-for="Baslik" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="KisaAciklama" class="form-label">Kısa Açıklama</label>
+            <input asp-for="KisaAciklama" class="form-control" placeholder="Özet bilgi giriniz..." />
+        </div>
+
+        <div class="row">
+    <div class="col-md-6 mb-3">
+        <label asp-for="BaslangicTarihi" class="form-label">Başlangıç Tarihi</label>
+        <input asp-for="BaslangicTarihi" 
+               asp-format="{0:yyyy-MM-ddTHH:mm}"
+               type="datetime-local" 
+               class="form-control" 
+               required />
+    </div>
+    <div class="col-md-6 mb-3">
+        <label asp-for="BitisTarihi" class="form-label">Bitiş Tarihi</label>
+        <input asp-for="BitisTarihi" 
+               asp-format="{0:yyyy-MM-ddTHH:mm}"
+               type="datetime-local" 
+               class="form-control" />
+    </div>
+</div>
+        <div class="mb-3">
+            <label asp-for="Konum" class="form-label">Konum / Mekan</label>
+            <input asp-for="Konum" class="form-control" required />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="Kategori" class="form-label">Kategori</label>
+            <input asp-for="Kategori" class="form-control" />
+        </div>
+
+        <div class="mb-3">
+            <label asp-for="UzunAciklama" class="form-label">Detaylı Açıklama (TinyMCE)</label>
+            <!-- Rich Text Editor (TinyMCE) buraya bağlanacak -->
+            <textarea asp-for="UzunAciklama" id="editor" class="form-control" rows="6"></textarea>
+        </div>
+
+        <div class="mb-3">
+            <label class="form-label">Etkinlik Görseli</label>
+            <input type="file" name="resimDosyasi" class="form-control" accept=".jpg,.jpeg,.png" />
+            
+            @if (!string.IsNullOrEmpty(Model?.ResimYolu))
+            {
+                <div class="mt-2">
+                    <small class="text-muted">Mevcut Resim:</small><br />
+                    <img src="@Model.ResimYolu" width="150" class="img-thumbnail mt-1" alt="Mevcut Resim" />
+                </div>
+            }
+        </div>
+
+        <div class="mt-4 mb-5">
+            <button type="submit" class="btn btn-success">
+                @(Model?.Id > 0 ? "Güncelle" : "Kaydet")
+            </button>
+            <a asp-action="Index" class="btn btn-secondary">İptal</a>
+        </div>
+    </form>
+</div>

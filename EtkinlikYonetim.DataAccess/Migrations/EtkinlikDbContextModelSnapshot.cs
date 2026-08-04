@@ -31,13 +31,13 @@ namespace EtkinlikYonetim.DataAccess.Migrations
                         .HasMaxLength(255)
                         .HasColumnType("TEXT");
 
-                    b.Property<DateTime>("BitisTarihi")
+                    b.Property<DateTime?>("BitisTarihi")
                         .HasColumnType("TEXT");
 
                     b.Property<bool>("Durum")
                         .HasColumnType("INTEGER");
 
-                    b.Property<DateTime>("KayitTarihi")
+                    b.Property<string>("Kategori")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("KisaAciklama")
@@ -45,11 +45,13 @@ namespace EtkinlikYonetim.DataAccess.Migrations
                         .HasMaxLength(512)
                         .HasColumnType("TEXT");
 
-                    b.Property<int>("OlusturanKullaniciId")
+                    b.Property<string>("Konum")
+                        .HasColumnType("TEXT");
+
+                    b.Property<int?>("OlusturanKullaniciId")
                         .HasColumnType("INTEGER");
 
                     b.Property<string>("ResimYolu")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UzunAciklama")
@@ -100,8 +102,7 @@ namespace EtkinlikYonetim.DataAccess.Migrations
                     b.HasOne("EtkinlikYonetim.Core.Entities.Kullanici", "OlusturanKullanici")
                         .WithMany("Etkinlikler")
                         .HasForeignKey("OlusturanKullaniciId")
-                        .OnDelete(DeleteBehavior.Cascade)
-                        .IsRequired();
+                        .OnDelete(DeleteBehavior.Cascade);
 
                     b.Navigation("OlusturanKullanici");
                 });
