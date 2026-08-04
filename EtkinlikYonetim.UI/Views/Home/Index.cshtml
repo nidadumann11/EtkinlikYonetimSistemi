@@ -1,8 +1,81 @@
-﻿@{
-    ViewData["Title"] = "Home Page";
+﻿@using EtkinlikYonetim.Core.Entities
+@model List<Etkinlik>
+
+@{
+    ViewData["Title"] = "Etkinlik Rehberi";
 }
 
-<div class="text-center">
-    <h1 class="display-4">Welcome</h1>
-    <p>Learn about <a href="https://learn.microsoft.com/aspnet/core">building Web apps with ASP.NET Core</a>.</p>
+<!-- ChatGPT Tanıtım Banner Alanı -->
+<div class="p-5 mb-4 bg-dark text-white rounded-3 shadow" style="background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);">
+    <div class="container-fluid py-3">
+        <h1 class="display-5 fw-bold">Etkinlik Portalı'na Hoş Geldiniz!</h1>
+        <p class="col-md-9 fs-5 mt-3">
+            Şehrinizde ve çevrenizde gerçekleşen en güncel konser, tiyatro, seminer ve atölye çalışmalarını tek bir noktadan keşfedin. Unutulmaz anılar biriktirmek ve ilginizi çeken organizasyonlara anında göz atmak için etkinlik rehberimizi takip edin.
+        </p>
+        <a asp-controller="Home" asp-action="Takvim" class="btn btn-outline-light btn-lg mt-2">
+            <i class="bi bi-calendar3 me-2"></i>Etkinlik Takvimine Göz At
+        </a>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+    <h3 class="fw-bold text-secondary">Yaklaşan Etkinlikler</h3>
+    <span class="badge bg-primary fs-6">Toplam: @Model.Count</span>
+</div>
+
+<!-- Etkinlik Kartları Listesi -->
+<div class="row row-cols-1 row-cols-md-3 g-4">
+    @if (Model != null && Model.Any())
+    {
+        foreach (var item in Model)
+        {
+            <div class="col">
+                <div class="card h-100 shadow-sm border-0 hover-shadow transition">
+                    @if (!string.IsNullOrEmpty(item.ResimYolu))
+                    {
+                        <img src="@item.ResimYolu" class="card-img-top" alt="@item.Baslik" style="height: 200px; object-fit: cover;">
+                    }
+                    else
+                    {
+                        <div class="bg-light text-center py-5 text-muted border-bottom" style="height: 200px;">
+                            <i class="bi bi-image fs-1 d-block"></i> Görsel Yok
+                        </div>
+                    }
+
+                    <div class="card-body d-flex flex-column">
+                        <div class="mb-2">
+                            <span class="badge bg-info text-dark">@(item.Kategori ?? "Genel")</span>
+                        </div>
+                        <h5 class="card-title fw-bold">@item.Baslik</h5>
+                        <p class="card-text text-muted small flex-grow-1">
+                            @(item.KisaAciklama ?? "Açıklama bulunmuyor.")
+                        </p>
+                        
+                        <div class="mt-3 pt-3 border-top text-muted small">
+                            <div><i class="bi bi-calendar-event me-2 text-primary"></i><strong>Başlangıç:</strong> @item.BaslangicTarihi.ToString("dd MMMM yyyy HH:mm")</div>
+                            @if (item.BitisTarihi.HasValue)
+                            {
+                                <div><i class="bi bi-clock me-2 text-danger"></i><strong>Bitiş:</strong> @item.BitisTarihi.Value.ToString("dd MMMM yyyy HH:mm")</div>
+                            }
+                        </div>
+                    </div>
+                    
+                    <div class="card-footer bg-white border-0 pb-3">
+                        <a asp-action="Detay" asp-route-id="@item.Id" class="btn btn-primary w-100 fw-bold">
+                            Detayları İncele <i class="bi bi-arrow-right ms-1"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    }
+    else
+    {
+        <div class="col-12">
+            <div class="alert alert-info text-center py-5 shadow-sm">
+                <i class="bi bi-info-circle fs-2 d-block mb-2"></i>
+                Yakın zamanda planlanmış aktif bir etkinlik bulunmuyor.
+            </div>
+        </div>
+    }
 </div>

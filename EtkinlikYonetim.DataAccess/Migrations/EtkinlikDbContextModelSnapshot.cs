@@ -41,7 +41,6 @@ namespace EtkinlikYonetim.DataAccess.Migrations
                         .HasColumnType("TEXT");
 
                     b.Property<string>("KisaAciklama")
-                        .IsRequired()
                         .HasMaxLength(512)
                         .HasColumnType("TEXT");
 
@@ -51,11 +50,13 @@ namespace EtkinlikYonetim.DataAccess.Migrations
                     b.Property<int?>("OlusturanKullaniciId")
                         .HasColumnType("INTEGER");
 
+                    b.Property<DateTime>("OlusturulmaTarihi")
+                        .HasColumnType("TEXT");
+
                     b.Property<string>("ResimYolu")
                         .HasColumnType("TEXT");
 
                     b.Property<string>("UzunAciklama")
-                        .IsRequired()
                         .HasColumnType("TEXT");
 
                     b.HasKey("Id");

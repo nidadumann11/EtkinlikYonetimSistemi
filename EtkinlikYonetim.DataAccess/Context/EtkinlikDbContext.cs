@@ -9,8 +9,8 @@ namespace EtkinlikYonetim.DataAccess.Context
         {
         }
 
-        public DbSet<Kullanici> Kullanicilar { get; set; }
         public DbSet<Etkinlik> Etkinlikler { get; set; }
+        public DbSet<Kullanici> Kullanicilar { get; set; }
 
         protected override void OnModelCreating(ModelBuilder modelBuilder)
         {
@@ -20,10 +20,6 @@ namespace EtkinlikYonetim.DataAccess.Context
             modelBuilder.Entity<Kullanici>(entity =>
             {
                 entity.HasKey(k => k.Id);
-                entity.Property(k => k.AdSoyad).IsRequired();
-                entity.Property(k => k.Eposta).IsRequired();
-                
-                // E-posta adresinin benzersiz (Unique) olmasını sağlıyoruz
                 entity.HasIndex(k => k.Eposta).IsUnique();
             });
 
@@ -31,21 +27,21 @@ namespace EtkinlikYonetim.DataAccess.Context
             modelBuilder.Entity<Etkinlik>(entity =>
             {
                 entity.HasKey(e => e.Id);
-                
-                // Başlık en fazla 255 karakter olabilir[cite: 1]
-                entity.Property(e => e.Baslik).IsRequired().HasMaxLength(255);
-                
-                // Kısa açıklama en fazla 512 karakter olabilir[cite: 1]
-                entity.Property(e => e.KisaAciklama).IsRequired().HasMaxLength(512);
-                
-                entity.Property(e => e.UzunAciklama).IsRequired();
 
-                // İlişki Yönetimi (Foreign Key)[cite: 1]
-                // Bir etkinliğin bir oluşturanı vardır, bir kullanıcının birçok etkinliği olabilir.
+                // Başlık zorunlu ve en fazla 255 karakter
+                entity.Property(e => e.Baslik).IsRequired().HasMaxLength(255);
+
+                // Kısa açıklama en fazla 512 karakter
+                entity.Property(e => e.KisaAciklama).HasMaxLength(512);
+
+                // Detaylı açıklama alanı
+                entity.Property(e => e.UzunAciklama);
+
+                // İlişki Yönetimi (Foreign Key)
                 entity.HasOne(e => e.OlusturanKullanici)
                       .WithMany(k => k.Etkinlikler)
                       .HasForeignKey(e => e.OlusturanKullaniciId)
-                      .OnDelete(DeleteBehavior.Cascade); // Kullanıcı silinirse etkinlikleri de silinsin
+                      .OnDelete(DeleteBehavior.Cascade);
             });
         }
     }

@@ -1,7 +1,11 @@
 @using EtkinlikYonetim.Core.Entities
+@using Microsoft.AspNetCore.Http
+@inject IHttpContextAccessor HttpContextAccessor
 @model List<Etkinlik>
+
 @{
     Layout = null;
+    var kullaniciAdi = HttpContextAccessor.HttpContext?.Session.GetString("KullaniciAdi") ?? ViewBag.KullaniciAdi as string;
 }
 
 <!DOCTYPE html>
@@ -9,18 +13,24 @@
 
 <head>
     <meta charset="UTF-8">
-    <title>Yönetim Paneli - Etkinlikler</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Organizasyon Merkezi - Etkinlikler</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
-    
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/sweetalert2@11/dist/sweetalert2.min.css">
 </head>
 
 <body class="bg-light">
     <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
         <div class="container">
-            <a class="navbar-brand" href="#">Etkinlik Yönetim Paneli</a>
+            <a class="navbar-brand fw-bold" href="#">Organizasyon Merkezi</a>
             <div class="d-flex align-items-center text-white">
-                <span class="me-3">Hoş geldin, <strong>@ViewBag.KullaniciAdi</strong></span>
+                <span class="me-3">
+                    Hoş geldin, <strong>@(string.IsNullOrEmpty(kullaniciAdi) ? "Kullanıcı" : kullaniciAdi)</strong>
+                </span>
+                <a href="/Home/Index" class="btn btn-outline-light btn-sm me-2" target="_blank">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>Etkinlik Portalı
+                </a>
                 <a href="/Hesap/CikisYap" class="btn btn-outline-danger btn-sm">Çıkış Yap</a>
             </div>
         </div>
@@ -34,10 +44,13 @@
 
         @if (TempData["Basari"] != null)
         {
-            <div class="alert alert-success">@TempData["Basari"]</div>
+            <div class="alert alert-success alert-dismissible fade show" role="alert">
+                @TempData["Basari"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
         }
 
-        <div class="card shadow-sm">
+        <div class="card shadow-sm border-0">
             <div class="card-body p-0">
                 <div class="table-responsive">
                     <table class="table table-striped table-hover mb-0 align-middle">
@@ -62,7 +75,7 @@
                                             @if (!string.IsNullOrEmpty(item.ResimYolu))
                                             {
                                                 <img src="@item.ResimYolu" alt="@item.Baslik"
-                                                     style="width: 45px; height: 45px; object-fit: cover;" class="rounded" />
+                                                     style="width: 50px; height: 50px; object-fit: cover;" class="rounded border" />
                                             }
                                             else
                                             {
@@ -97,7 +110,6 @@
                                         </td>
                                         <td class="text-end">
                                             <a href="/Yonetim/Form/@item.Id" class="btn btn-sm btn-warning me-1">Düzenle</a>
-                                            
                                             <button type="button" class="btn btn-sm btn-danger sil-btn" data-id="@item.Id"
                                                     data-baslik="@item.Baslik">Sil</button>
                                         </td>
@@ -117,33 +129,33 @@
         </div>
     </div>
 
-   
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <script>
         document.addEventListener("DOMContentLoaded", function () {
-        const silButonlari = document.querySelectorAll(".sil-btn");
+            const silButonlari = document.querySelectorAll(".sil-btn");
 
-        silButonlari.forEach(button => {
-        button.addEventListener("click", function () {
-        const id = this.getAttribute("data-id");
-        const baslik = this.getAttribute("data-baslik");
+            silButonlari.forEach(button => {
+                button.addEventListener("click", function () {
+                    const id = this.getAttribute("data-id");
+                    const baslik = this.getAttribute("data-baslik");
 
-        Swal.fire({
-        title: 'Emin misiniz?',
-        text: `"${baslik}" etkinliği kalıcı olarak silinecektir!`,
-        icon: 'warning',
-        showCancelButton: true,
-        confirmButtonColor: '#dc3545',
-        cancelButtonColor: '#6c757d',
-        confirmButtonText: 'Evet, Sil!',
-        cancelButtonText: 'İptal'
-        }).then((result) => {
-        if (result.isConfirmed) {
-        window.location.href = `/Yonetim/Sil/${id}`;
-        }
-        });
-        });
-        });
+                    Swal.fire({
+                        title: 'Emin misiniz?',
+                        text: `"${baslik}" etkinliği kalıcı olarak silinecektir!`,
+                        icon: 'warning',
+                        showCancelButton: true,
+                        confirmButtonColor: '#dc3545',
+                        cancelButtonColor: '#6c757d',
+                        confirmButtonText: 'Evet, Sil!',
+                        cancelButtonText: 'İptal'
+                    }).then((result) => {
+                        if (result.isConfirmed) {
+                            window.location.href = `/Yonetim/Sil/${id}`;
+                        }
+                    });
+                });
+            });
         });
     </script>
 </body>

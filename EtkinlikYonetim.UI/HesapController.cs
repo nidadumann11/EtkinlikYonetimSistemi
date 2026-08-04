@@ -14,14 +14,12 @@ namespace EtkinlikYonetim.UI.Controllers
             _kullaniciServisi = kullaniciServisi;
         }
 
-       
         [HttpGet]
         public IActionResult KayitOl()
         {
             return View();
         }
 
-        
         [HttpPost]
         public IActionResult KayitOl(Kullanici kullanici, string parolaTekrar)
         {
@@ -37,14 +35,12 @@ namespace EtkinlikYonetim.UI.Controllers
             return View(kullanici);
         }
 
-        
         [HttpGet]
         public IActionResult GirisYap()
         {
             return View();
         }
 
-        
         [HttpPost]
         public IActionResult GirisYap(string eposta, string parola)
         {
@@ -54,7 +50,9 @@ namespace EtkinlikYonetim.UI.Controllers
             if (kullanici != null)
             {
                 HttpContext.Session.SetInt32("KullaniciId", kullanici.Id);
-                HttpContext.Session.SetString("KullaniciAdSoyad", kullanici.AdSoyad);
+                
+                // Razor sayfalarındaki Session.GetString("KullaniciAdi") ile eşleşmesi için key "KullaniciAdi" olarak güncellendi.
+                HttpContext.Session.SetString("KullaniciAdi", kullanici.AdSoyad);
 
                 return RedirectToAction("Index", "Yonetim");
             }
@@ -63,7 +61,6 @@ namespace EtkinlikYonetim.UI.Controllers
             return View();
         }
 
-        
         public IActionResult CikisYap()
         {
             HttpContext.Session.Clear();

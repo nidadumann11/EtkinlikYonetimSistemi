@@ -1,0 +1,80 @@
+@using EtkinlikYonetim.Core.Entities
+@model Etkinlik
+
+@{
+    ViewData["Title"] = Model.Baslik;
+    var sonEtkinlikler = ViewBag.SonEtkinlikler as List<Etkinlik>;
+}
+
+<div class="container py-3">
+   
+    <a asp-action="Index" class="btn btn-outline-secondary mb-4">
+        <i class="bi bi-arrow-left me-1"></i> Etkinlik Listesine Dön
+    </a>
+
+    <div class="row">
+        
+        <div class="col-lg-8 mb-4">
+            <div class="card shadow-sm border-0">
+                @if (!string.IsNullOrEmpty(Model.ResimYolu))
+                {
+                    <img src="@Model.ResimYolu" class="card-img-top rounded-top" alt="@Model.Baslik" style="max-height: 400px; object-fit: cover;">
+                }
+                
+                <div class="card-body p-4">
+                    <span class="badge bg-primary mb-2">@(Model.Kategori ?? "Genel")</span>
+                    <h2 class="fw-bold mb-3">@Model.Baslik</h2>
+
+                    <div class="bg-light p-3 rounded mb-4 d-flex flex-wrap gap-4 text-muted border">
+                        <div>
+                            <i class="bi bi-calendar-check text-success fs-5 me-2"></i>
+                            <strong>Başlangıç:</strong> @Model.BaslangicTarihi.ToString("dd MMMM yyyy HH:mm")
+                        </div>
+                        @if (Model.BitisTarihi.HasValue)
+                        {
+                            <div>
+                                <i class="bi bi-calendar-x text-danger fs-5 me-2"></i>
+                                <strong>Bitiş:</strong> @Model.BitisTarihi.Value.ToString("dd MMMM yyyy HH:mm")
+                            </div>
+                        }
+                    </div>
+
+                    <h5 class="fw-bold text-secondary mb-3">Etkinlik Açıklaması</h5>
+                    
+                    
+                    <div class="lh-lg text-dark">
+                        @Html.Raw(Model.UzunAciklama ?? Model.KisaAciklama ?? "Detaylı açıklama bulunmuyor.")
+                    </div>
+                </div>
+            </div>
+        </div>
+
+       
+        <div class="col-lg-4">
+            <div class="card shadow-sm border-0">
+                <div class="card-header bg-dark text-white fw-bold py-3">
+                    <i class="bi bi-stars me-2"></i>Diğer Yaklaşan Etkinlikler
+                </div>
+                <div class="list-group list-group-flush">
+                    @if (sonEtkinlikler != null && sonEtkinlikler.Any())
+                    {
+                        foreach (var item in sonEtkinlikler)
+                        {
+                            <a asp-action="Detay" asp-route-id="@item.Id" class="list-group-item list-group-item-action p-3">
+                                <div class="fw-bold text-truncate mb-1">@item.Baslik</div>
+                                <small class="text-muted d-block mb-1">
+                                    <i class="bi bi-clock me-1"></i>@item.BaslangicTarihi.ToString("dd.MM.yyyy HH:mm")
+                                </small>
+                                <small class="badge bg-secondary">@(item.Kategori ?? "Genel")</small>
+                            </a>
+                        }
+                    }
+                    else
+                    {
+                        <div class="p-3 text-muted text-center">Başka yaklaşan etkinlik bulunmuyor.</div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
