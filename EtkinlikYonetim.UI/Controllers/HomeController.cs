@@ -44,13 +44,13 @@ namespace EtkinlikYonetim.UI.Controllers
             return View(etkinlik);
         }
 
-        // 1.3 Takvim Görünümü
+        
         public IActionResult Takvim()
         {
             return View();
         }
 
-        // FullCalendar için JSON veri sağlayan API ucu
+       
         [HttpGet]
         public IActionResult EtkinlikleriGetir()
         {

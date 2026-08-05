@@ -14,11 +14,14 @@ namespace EtkinlikYonetim.Business.Services
         {
             _context = context;
         }
+        public Kullanici IdyeGoreGetir(int id)
+        {
+            return _context.Kullanicilar.FirstOrDefault(k => k.Id == id);
+        }
 
-        // 1. Kural: Kayıt Olma İşlemi ve Doğrulamalar
         public string KayitOl(Kullanici yeniKullanici, string parolaTekrar)
         {
-            // Alanların boş olup olmadığının kontrolü
+
             if (string.IsNullOrWhiteSpace(yeniKullanici.AdSoyad) ||
                 string.IsNullOrWhiteSpace(yeniKullanici.Eposta) ||
                 string.IsNullOrWhiteSpace(yeniKullanici.Parola))
@@ -26,27 +29,27 @@ namespace EtkinlikYonetim.Business.Services
                 return "Lütfen tüm alanları doldurunuz.";
             }
 
-            // Mail formatı kontrolü (Regex)
+
             var mailRegex = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
             if (!Regex.IsMatch(yeniKullanici.Eposta, mailRegex))
             {
                 return "Geçersiz bir e-posta adresi girdiniz.";
             }
 
-            // Aynı mail adresiyle başka kullanıcı var mı kontrolü
+
             var varMi = _context.Kullanicilar.Any(k => k.Eposta == yeniKullanici.Eposta);
             if (varMi)
             {
                 return "Bu e-posta adresi zaten sisteme kayıtlı.";
             }
 
-            // Parola tekrar kontrolü
+
             if (yeniKullanici.Parola != parolaTekrar)
             {
                 return "Girdiğiniz parolalar birbiriyle eşleşmiyor.";
             }
 
-            // Parola kriter kontrolü: En az 8 karakter, büyük/küçük harf ve rakam
+
             if (yeniKullanici.Parola.Length < 8 ||
                 !yeniKullanici.Parola.Any(char.IsUpper) ||
                 !yeniKullanici.Parola.Any(char.IsLower) ||
@@ -55,7 +58,7 @@ namespace EtkinlikYonetim.Business.Services
                 return "Parolanız en az 8 karakter uzunluğunda olmalı, büyük-küçük harf ve rakam içermelidir.";
             }
 
-            // Şifreleme adımını uyguluyoruz
+
             yeniKullanici.Parola = SifrelemeServisi.Sifrele(yeniKullanici.Parola);
 
             _context.Kullanicilar.Add(yeniKullanici);
@@ -63,8 +66,74 @@ namespace EtkinlikYonetim.Business.Services
 
             return "BAŞARILI";
         }
+        public string ProfilGuncelle(int kullaniciId, Kullanici guncelKullanici, string eskiParola, string yeniParola)
+        {
+            var kullanici = _context.Kullanicilar.FirstOrDefault(k => k.Id == kullaniciId);
+            if (kullanici == null)
+                return "Kullanıcı bulunamadı.";
 
-        // 2. Kural: Giriş Yapma İşlemi
+            // 1. Zorunlu alanların kontrolü
+            if (string.IsNullOrWhiteSpace(guncelKullanici.AdSoyad) ||
+                string.IsNullOrWhiteSpace(guncelKullanici.Eposta) ||
+                guncelKullanici.DogumTarihi == default)
+            {
+                return "Lütfen ad-soyad, e-posta ve doğum tarihi alanlarını doldurunuz.";
+            }
+
+            // 2. Mail formatı kontrolü
+            var mailRegex = @"^[^@\s]+@[^@\s]+\.[^@\s]+$";
+            if (!System.Text.RegularExpressions.Regex.IsMatch(guncelKullanici.Eposta, mailRegex))
+            {
+                return "Geçersiz bir e-posta adresi girdiniz.";
+            }
+
+            // 3. E-posta başka bir kullanıcıya ait mi kontrolü
+            var epostaVarMi = _context.Kullanicilar.Any(k => k.Eposta == guncelKullanici.Eposta && k.Id != kullaniciId);
+            if (epostaVarMi)
+            {
+                return "Bu e-posta adresi başka bir kullanıcı tarafından kullanılmaktadır.";
+            }
+
+            // 4. Parola Güncelleme Mantığı (Eğer yeni parola alanı doldurulduysa)
+            if (!string.IsNullOrWhiteSpace(yeniParola))
+            {
+                // Eski parola girilmiş mi kontrol et
+                if (string.IsNullOrWhiteSpace(eskiParola))
+                {
+                    return "Parolanızı değiştirmek için mevcut (eski) parolanızı girmelisiniz.";
+                }
+
+                // Girilen eski parola doğru mu (Şifrelenip veritabanındaki ile karşılaştırılır)
+                string girilenEskiParolaSifreli = SifrelemeServisi.Sifrele(eskiParola);
+                if (kullanici.Parola != girilenEskiParolaSifreli)
+                {
+                    return "Mevcut (eski) parolanızı hatalı girdiniz.";
+                }
+
+                // Yeni parolanın karmaşıklık kurallarına uygunluğu
+                if (yeniParola.Length < 8 ||
+                    !yeniParola.Any(char.IsUpper) ||
+                    !yeniParola.Any(char.IsLower) ||
+                    !yeniParola.Any(char.IsDigit))
+                {
+                    return "Yeni parola en az 8 karakter uzunluğunda olmalı, büyük-küçük harf ve rakam içermelidir.";
+                }
+
+                // Şifreyi güncelle
+                kullanici.Parola = SifrelemeServisi.Sifrele(yeniParola);
+            }
+
+            // Bilgilerin güncellenmesi
+            kullanici.AdSoyad = guncelKullanici.AdSoyad;
+            kullanici.Eposta = guncelKullanici.Eposta;
+            kullanici.DogumTarihi = guncelKullanici.DogumTarihi;
+
+            _context.SaveChanges();
+
+            return "BAŞARILI";
+        }
+
+
         public Kullanici? GirişYap(string eposta, string parola, out string hataMesaji)
         {
             hataMesaji = string.Empty;
@@ -74,7 +143,7 @@ namespace EtkinlikYonetim.Business.Services
                 hataMesaji = "E-posta veya parola alanı boş bırakılamaz.";
             }
 
-            // Veri tabanında kullanıcıyı ara
+
             var kullanıcı = _context.Kullanicilar.FirstOrDefault(k => k.Eposta == eposta);
             if (kullanıcı == null)
             {
@@ -82,7 +151,7 @@ namespace EtkinlikYonetim.Business.Services
                 return null;
             }
 
-            // Veri tabanındaki şifreyi çöz ve kontrol et
+
             string cozulenParola = SifrelemeServisi.SifreCoz(kullanıcı.Parola);
             if (cozulenParola != parola)
             {

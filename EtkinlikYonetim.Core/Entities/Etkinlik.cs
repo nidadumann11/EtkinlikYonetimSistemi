@@ -17,7 +17,7 @@ namespace EtkinlikYonetim.Core.Entities
         public bool Durum { get; set; } = true;
         public DateTime OlusturulmaTarihi { get; set; } = DateTime.Now;
 
-        // İlişki Tanımları
+        
         public int? OlusturanKullaniciId { get; set; }
         public virtual Kullanici? OlusturanKullanici { get; set; }
 

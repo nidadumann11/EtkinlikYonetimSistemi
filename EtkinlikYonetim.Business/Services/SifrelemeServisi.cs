@@ -7,21 +7,20 @@ namespace EtkinlikYonetim.Business.Services
 {
     public class SifrelemeServisi
     {
-        // AES-256 için anahtar tam 32 karakter olmalıdır.
+        
         private static readonly string AnahtarMetin = "EtkinlikYonetimProjesiSecretKey!";
 
         public static string Sifrele(string duzMetin)
         {
             if (string.IsNullOrEmpty(duzMetin)) return string.Empty;
 
-            // Anahtar metni 32 karaktere tamamlama / hizalama
             string anahtar = AnahtarMetin.PadRight(32, '0').Substring(0, 32);
             byte[] keyBytes = Encoding.UTF8.GetBytes(anahtar);
 
             using (Aes aes = Aes.Create())
             {
                 aes.Key = keyBytes;
-                aes.IV = new byte[16]; // 16 byte sıfır IV (veya sabit bir IV)
+                aes.IV = new byte[16];
 
                 using (MemoryStream ms = new MemoryStream())
                 {

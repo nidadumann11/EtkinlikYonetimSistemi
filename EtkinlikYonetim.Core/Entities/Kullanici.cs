@@ -12,7 +12,7 @@ namespace EtkinlikYonetim.Core.Entities
         public DateTime DogumTarihi { get; set; }
         public DateTime KayitTarihi { get; set; } = DateTime.Now;
 
-        // Lazy Loading ve EF Core ilişkisi için 'virtual' eklendi
+       
         public virtual ICollection<Etkinlik> Etkinlikler { get; set; } = new List<Etkinlik>();
     }
 }

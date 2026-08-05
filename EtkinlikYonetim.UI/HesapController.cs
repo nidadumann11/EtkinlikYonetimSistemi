@@ -51,7 +51,7 @@ namespace EtkinlikYonetim.UI.Controllers
             {
                 HttpContext.Session.SetInt32("KullaniciId", kullanici.Id);
                 
-                // Razor sayfalarındaki Session.GetString("KullaniciAdi") ile eşleşmesi için key "KullaniciAdi" olarak güncellendi.
+                
                 HttpContext.Session.SetString("KullaniciAdi", kullanici.AdSoyad);
 
                 return RedirectToAction("Index", "Yonetim");
