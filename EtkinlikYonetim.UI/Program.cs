@@ -5,16 +5,16 @@ using EtkinlikYonetim.Business.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
-// DbContext Kaydı
+
 builder.Services.AddDbContext<EtkinlikDbContext>(options =>
     options.UseSqlite(builder.Configuration.GetConnectionString("DefaultConnection")));
 
-// Servis Kayıtları (Dependency Injection)
+
 builder.Services.AddScoped<KullaniciServisi>();
 builder.Services.AddScoped<IEtkinlikServisi, EtkinlikServisi>();
 builder.Services.AddScoped<EtkinlikServisi>(); // YonetimController doğrudan sınıf talep ettiği için eklendi
 
-// Session ve HTTP Context
+
 builder.Services.AddHttpContextAccessor();
 builder.Services.AddSession(options =>
 {

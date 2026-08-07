@@ -11,10 +11,36 @@ namespace EtkinlikYonetim.Business.Services
         {
             _context = context;
         }
+        public List<Etkinlik> AraVeFiltrele(string? aramaKelimesi, bool? durum)
+        {
+            var query = _context.Etkinlikler.AsQueryable();
+
+            
+            if (!string.IsNullOrWhiteSpace(aramaKelimesi))
+            {
+                var kelime = aramaKelimesi.Trim().ToLower();
+                query = query.Where(e => e.Baslik.ToLower().Contains(kelime) || 
+                                        (e.Konum != null && e.Konum.ToLower().Contains(kelime)));
+            }
+
+            
+            if (durum.HasValue)
+            {
+                query = query.Where(e => e.Durum == durum.Value);
+            }
+
+            
+            return query.OrderByDescending(e => e.OlusturulmaTarihi).ToList();
+        }
 
         public List<Etkinlik> TumunuGetir()
         {
             return _context.Etkinlikler.ToList();
+        }
+        public bool AyniBaslikliEtkinlikVarMi(string baslik, int mevcutId = 0)
+        {
+            var baslikTemiz = baslik.Trim().ToLower();
+            return _context.Etkinlikler.Any(e => e.Id != mevcutId && e.Baslik.ToLower() == baslikTemiz);
         }
 
         public Etkinlik? IdyeGoreGetir(int id)

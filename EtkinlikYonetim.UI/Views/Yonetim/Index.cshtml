@@ -45,13 +45,35 @@
             <a href="/Yonetim/Form" class="btn btn-primary">+ Yeni Etkinlik Ekle</a>
         </div>
 
-        @if (TempData["Basari"] != null)
-        {
-            <div class="alert alert-success alert-dismissible fade show" role="alert">
-                @TempData["Basari"]
-                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        <!-- Arama ve Filtreleme Formu -->
+        <div class="card shadow-sm border-0 mb-3">
+            <div class="card-body">
+                <form method="get" action="/Yonetim/Index" class="row g-2 align-items-center">
+                    <div class="col-md-6">
+                        <div class="input-group">
+                            <span class="input-group-text bg-white"><i class="bi bi-search"></i></span>
+                            <input type="text" name="arama" value="@ViewBag.Arama" class="form-control" placeholder="Etkinlik başlığı veya konum ara..." />
+                        </div>
+                    </div>
+                    <div class="col-md-4">
+                        <select name="durum" class="form-select">
+                            <option value="">Tüm Durumlar</option>
+                            <option value="true" selected="@(ViewBag.Durum == true)">Aktif</option>
+                            <option value="false" selected="@(ViewBag.Durum == false)">Pasif (Gizli)</option>
+                        </select>
+                    </div>
+                    <div class="col-md-2 d-flex gap-1">
+                        <button type="submit" class="btn btn-secondary w-100">Filtrele</button>
+                        @if (!string.IsNullOrEmpty(ViewBag.Arama as string) || ViewBag.Durum != null)
+                        {
+                            <a href="/Yonetim/Index" class="btn btn-outline-secondary" title="Filtreleri Sıfırla">
+                                <i class="bi bi-x-lg"></i>
+                            </a>
+                        }
+                    </div>
+                </form>
             </div>
-        }
+        </div>
 
         <div class="card shadow-sm border-0">
             <div class="card-body p-0">
@@ -122,7 +144,7 @@
                             else
                             {
                                 <tr>
-                                    <td colspan="7" class="text-center py-4 text-muted">Henüz hiç etkinlik eklenmemiş.</td>
+                                    <td colspan="7" class="text-center py-4 text-muted">Arama kriterlerine uygun etkinlik bulunamadı.</td>
                                 </tr>
                             }
                         </tbody>
@@ -134,8 +156,40 @@
 
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    
     <script>
         document.addEventListener("DOMContentLoaded", function () {
+            
+            // SweetAlert2 Toast Konfigürasyonu
+            const Toast = Swal.mixin({
+                toast: true,
+                position: 'top-end',
+                showConfirmButton: false,
+                timer: 3000,
+                timerProgressBar: true
+            });
+
+            // 1. TempData Bildirimlerini Yakalama
+            @if (TempData["Basari"] != null)
+            {
+                <text>
+                Toast.fire({
+                    icon: 'success',
+                    title: '@TempData["Basari"]'
+                });
+                </text>
+            }
+            else if (TempData["Mesaj"] != null)
+            {
+                <text>
+                Toast.fire({
+                    icon: '@(TempData["MesajTur"] ?? "info")',
+                    title: '@TempData["Mesaj"]'
+                });
+                </text>
+            }
+
+            // 2. Silme Onay Popup Metodu
             const silButonlari = document.querySelectorAll(".sil-btn");
 
             silButonlari.forEach(button => {
@@ -151,7 +205,8 @@
                         confirmButtonColor: '#dc3545',
                         cancelButtonColor: '#6c757d',
                         confirmButtonText: 'Evet, Sil!',
-                        cancelButtonText: 'İptal'
+                        cancelButtonText: 'İptal',
+                        reverseButtons: true
                     }).then((result) => {
                         if (result.isConfirmed) {
                             window.location.href = `/Yonetim/Sil/${id}`;

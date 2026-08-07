@@ -1,3 +1,5 @@
+using System;
+using System.Linq;
 using Microsoft.AspNetCore.Mvc;
 using EtkinlikYonetim.Business.Services;
 using EtkinlikYonetim.Core.Entities;
@@ -13,16 +15,43 @@ namespace EtkinlikYonetim.UI.Controllers
             _etkinlikServisi = etkinlikServisi;
         }
 
-        public IActionResult Index()
+        [HttpGet]
+        public IActionResult Index(string? arama, string? kategori)
         {
             var tumEtkinlikler = _etkinlikServisi.TumunuGetir();
 
+            // Sadece aktif ve tarihi geçmemiş etkinlikleri süzüyoruz
             var gelecekEtkinlikler = tumEtkinlikler
                 .Where(e => e.Durum && e.BaslangicTarihi >= DateTime.Now)
-                .OrderBy(e => e.BaslangicTarihi)
+                .AsEnumerable();
+
+           
+            if (!string.IsNullOrWhiteSpace(arama))
+            {
+                gelecekEtkinlikler = gelecekEtkinlikler.Where(e =>
+                    e.Baslik.Contains(arama, StringComparison.OrdinalIgnoreCase) ||
+                    (!string.IsNullOrEmpty(e.Konum) && e.Konum.Contains(arama, StringComparison.OrdinalIgnoreCase)));
+            }
+
+            
+            if (!string.IsNullOrWhiteSpace(kategori))
+            {
+                gelecekEtkinlikler = gelecekEtkinlikler.Where(e => e.Kategori == kategori);
+            }
+
+            
+            ViewBag.Arama = arama;
+            ViewBag.Kategori = kategori;
+            
+            
+            ViewBag.Kategoriler = tumEtkinlikler
+                .Where(e => e.Durum && !string.IsNullOrEmpty(e.Kategori))
+                .Select(e => e.Kategori)
+                .Distinct()
                 .ToList();
 
-            return View(gelecekEtkinlikler);
+            var sonuc = gelecekEtkinlikler.OrderBy(e => e.BaslangicTarihi).ToList();
+            return View(sonuc);
         }
 
         public IActionResult Detay(int id)
@@ -44,13 +73,11 @@ namespace EtkinlikYonetim.UI.Controllers
             return View(etkinlik);
         }
 
-        
         public IActionResult Takvim()
         {
             return View();
         }
 
-       
         [HttpGet]
         public IActionResult EtkinlikleriGetir()
         {

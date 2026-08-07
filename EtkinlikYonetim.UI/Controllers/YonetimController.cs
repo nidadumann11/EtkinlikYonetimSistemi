@@ -20,13 +20,20 @@ namespace EtkinlikYonetim.UI.Controllers
             _kullaniciServisi = kullaniciServisi;
         }
 
-        public IActionResult Index()
+        [HttpGet]
+        public IActionResult Index(string? arama, bool? durum)
         {
             var kullaniciId = HttpContext.Session.GetInt32("KullaniciId");
             if (kullaniciId == null)
                 return RedirectToAction("GirisYap", "Hesap");
 
-            var etkinlikler = _etkinlikServisi.TumunuGetir();
+            
+            var etkinlikler = _etkinlikServisi.AraVeFiltrele(arama, durum);
+
+            
+            ViewBag.Arama = arama;
+            ViewBag.Durum = durum;
+
             return View(etkinlikler);
         }
 
@@ -51,18 +58,21 @@ namespace EtkinlikYonetim.UI.Controllers
             if (kullaniciId == null)
                 return RedirectToAction("GirisYap", "Hesap");
 
-            // Güncelleme ve kontrol mantığı doğrudan KullaniciServisi katmanında yürütülüyor
+            
             string sonuc = _kullaniciServisi.ProfilGuncelle(kullaniciId.Value, model, eskiParola, yeniParola);
 
             if (sonuc == "BAŞARILI")
             {
-                TempData["Basari"] = "Profil bilgileriniz başarıyla güncellendi.";
-                // Güncel verileri tekrar veritabanından çekerek sayfaya gönderiyoruz
+                TempData["MesajTur"] = "success";
+                TempData["Mesaj"] = "Profil bilgileriniz başarıyla güncellendi.";
+                
                 var guncelKullanici = _kullaniciServisi.IdyeGoreGetir(kullaniciId.Value);
                 return View(guncelKullanici);
             }
 
-            // Servisten dönen hata mesajını View'a aktarıyoruz
+            
+            TempData["MesajTur"] = "error";
+            TempData["Mesaj"] = sonuc;
             ViewBag.Hata = sonuc;
             return View(model);
         }
@@ -100,11 +110,22 @@ namespace EtkinlikYonetim.UI.Controllers
             if (kullaniciId == null)
                 return RedirectToAction("GirisYap", "Hesap");
 
-            // Görsel Yükleme Kontrolleri
+            
+            if (_etkinlikServisi.AyniBaslikliEtkinlikVarMi(model.Baslik, model.Id))
+            {
+                TempData["MesajTur"] = "error";
+                TempData["Mesaj"] = "Bu başlıkla kayıtlı başka bir etkinlik zaten mevcut. Lütfen farklı bir başlık giriniz.";
+                ViewBag.Hata = "Bu başlıkla kayıtlı başka bir etkinlik zaten mevcut.";
+                return View(model);
+            }
+
+            
             if (resimDosyasi != null && resimDosyasi.Length > 0)
             {
                 if (resimDosyasi.Length > 2 * 1024 * 1024)
                 {
+                    TempData["MesajTur"] = "error";
+                    TempData["Mesaj"] = "Yüklenen görsel boyutu maksimum 2 MB olabilir.";
                     ViewBag.Hata = "Yüklenen görsel boyutu maksimum 2 MB olabilir.";
                     return View(model);
                 }
@@ -113,6 +134,8 @@ namespace EtkinlikYonetim.UI.Controllers
                 var izinVerilenUzantilar = new[] { ".jpg", ".jpeg", ".png", ".webp" };
                 if (!izinVerilenUzantilar.Contains(uzanti))
                 {
+                    TempData["MesajTur"] = "error";
+                    TempData["Mesaj"] = "Lütfen sadece .jpg, .jpeg, .png veya .webp formatında görsel yükleyin.";
                     ViewBag.Hata = "Lütfen sadece .jpg, .jpeg, .png veya .webp formatında görsel yükleyin.";
                     return View(model);
                 }
@@ -134,30 +157,53 @@ namespace EtkinlikYonetim.UI.Controllers
                 model.ResimYolu = $"/uploads/{benzersizDosyaAdi}";
             }
 
-            // Kaydetme / Güncelleme İşlemleri
-            if (model.Id > 0)
+            
+            try
             {
-                _etkinlikServisi.Guncelle(model);
-                TempData["Basari"] = "Etkinlik başarıyla güncellendi.";
-            }
-            else
-            {
-                _etkinlikServisi.Ekle(model);
-                TempData["Basari"] = "Yeni etkinlik başarıyla eklendi.";
-            }
+                if (model.Id > 0)
+                {
+                    _etkinlikServisi.Guncelle(model);
+                    TempData["MesajTur"] = "success";
+                    TempData["Mesaj"] = "Etkinlik başarıyla güncellendi.";
+                }
+                else
+                {
+                    _etkinlikServisi.Ekle(model);
+                    TempData["MesajTur"] = "success";
+                    TempData["Mesaj"] = "Yeni etkinlik başarıyla eklendi.";
+                }
 
-            return RedirectToAction("Index");
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                TempData["MesajTur"] = "error";
+                TempData["Mesaj"] = "İşlem kaydedilirken bir hata oluştu: " + ex.Message;
+                ViewBag.Hata = ex.Message;
+                return View(model);
+            }
         }
 
-        [HttpPost]
+        
+        [HttpGet]
         public IActionResult Sil(int id)
         {
             var kullaniciId = HttpContext.Session.GetInt32("KullaniciId");
             if (kullaniciId == null)
                 return RedirectToAction("GirisYap", "Hesap");
 
-            _etkinlikServisi.Sil(id);
-            TempData["Basari"] = "Etkinlik başarıyla silindi.";
+            var etkinlik = _etkinlikServisi.IdyeGoreGetir(id);
+            if (etkinlik != null)
+            {
+                _etkinlikServisi.Sil(id);
+                TempData["MesajTur"] = "success";
+                TempData["Mesaj"] = $"\"{etkinlik.Baslik}\" etkinliği başarıyla silindi.";
+            }
+            else
+            {
+                TempData["MesajTur"] = "error";
+                TempData["Mesaj"] = "Silinmek istenen etkinlik bulunamadı.";
+            }
 
             return RedirectToAction("Index");
         }

@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using EtkinlikYonetim.Core.Entities;
 
 namespace EtkinlikYonetim.Business.Services
@@ -9,5 +10,9 @@ namespace EtkinlikYonetim.Business.Services
         void Ekle(Etkinlik etkinlik);
         void Guncelle(Etkinlik etkinlik);
         void Sil(int id);
+        List<Etkinlik> AraVeFiltrele(string? aramaKelimesi, bool? durum);
+        
+        // Şartname Madde 2.6: Aynı başlıkla başka etkinlik var mı kontrolü
+        bool AyniBaslikliEtkinlikVarMi(string baslik, int mevcutId = 0);
     }
 }
