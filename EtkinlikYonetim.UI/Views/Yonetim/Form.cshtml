@@ -1,133 +1,205 @@
 @model EtkinlikYonetim.Core.Entities.Etkinlik
 
 @{
-    ViewData["Title"] = Model.Id > 0 ? "Etkinlik Bilgilerini Düzenle" : "Yeni Etkinlik Ekle";
+    bool isEdit = Model != null && Model.Id > 0;
+    ViewData["Title"] = isEdit ? "Etkinlik Bilgilerini Düzenle" : "Yeni Etkinlik Ekle";
 }
 
+<div class="container py-4">
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/tinymce/6.8.2/tinymce.min.js"></script>
-<script>
-    document.addEventListener("DOMContentLoaded", function () {
-        tinymce.init({
-            selector: '#UzunAciklama',
-            height: 300,
-            plugins: 'lists link image preview code',
-            toolbar: 'undo redo | bold italic underline | alignleft aligncenter alignright | bullist numlist | link image | code preview',
-            branding: false,
-            promotion: false
-        });
-    });
-</script>
-<div class="card shadow-sm border-0 my-4">
-    <div class="card-header bg-primary text-white py-3">
-        <h4 class="m-0 fw-bold"><i class="bi bi-calendar-event me-2"></i>@ViewData["Title"]</h4>
+    <div class="d-flex align-items-center justify-content-between mb-4 pb-3 border-bottom">
+        <div>
+            <h2 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                <i class="bi bi-calendar-event text-primary"></i> @ViewData["Title"]
+            </h2>
+            <p class="text-muted small m-0 mt-1">
+                @(isEdit ? $"'{Model.Baslik}' isimli etkinliğin detaylarını güncelleyin." : "Sisteme yeni bir etkinlik eklemek için form bilgilerini doldurun.")
+            </p>
+        </div>
+        <a href="/Yonetim/Index" class="btn btn-outline-secondary fw-semibold">
+            <i class="bi bi-arrow-left me-1"></i> Listeye Dön
+        </a>
     </div>
-    <div class="card-body p-4">
-        <form asp-action="Form" method="post" enctype="multipart/form-data">
-            <input type="hidden" asp-for="Id" />
-            <input type="hidden" asp-for="ResimYolu" />
 
-            <div class="row g-3">
-                
-                <div class="col-md-8">
-                    <label asp-for="Baslik" class="form-label fw-semibold">Etkinlik Başlığı</label>
-                    <input asp-for="Baslik" class="form-control" maxlength="255" required placeholder="Etkinlik başlığını giriniz..." />
-                </div>
+    
+    <form asp-action="Form" method="post" enctype="multipart/form-data">
+        <input type="hidden" asp-for="Id" />
+        <input type="hidden" asp-for="ResimYolu" />
 
-                
-                <div class="col-md-4">
-                    <label asp-for="Kategori" class="form-label fw-semibold">Kategori</label>
-                    <input asp-for="Kategori" class="form-control" placeholder="Örn: Konser, Tiyatro..." />
-                </div>
+        <div class="row g-4">
 
-                
-                <div class="col-12">
-                    <label asp-for="KisaAciklama" class="form-label fw-semibold">Kısa Açıklama</label>
-                    <input asp-for="KisaAciklama" class="form-control" maxlength="512" placeholder="Listelerde görünecek kısa açıklama..." />
-                </div>
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm p-4 bg-white mb-4">
+                    <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                        <i class="bi bi-info-circle me-1 text-primary"></i> Temel Bilgiler
+                    </h5>
 
-                
-                <div class="col-md-6">
-                    <label asp-for="BaslangicTarihi" class="form-label fw-semibold">Başlangıç Tarihi ve Saati</label>
-                    <input asp-for="BaslangicTarihi" type="datetime-local" class="form-control" required 
-                           value="@Model.BaslangicTarihi.ToString("yyyy-MM-ddTHH:mm")" />
-                </div>
+                    <div class="row g-3">
 
-                <div class="col-md-6">
-                    <label asp-for="BitisTarihi" class="form-label fw-semibold">Bitiş Tarihi ve Saati</label>
-                    <input asp-for="BitisTarihi" type="datetime-local" class="form-control" 
-                           value="@(Model.BitisTarihi.HasValue ? Model.BitisTarihi.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
-                </div>
+                        <div class="col-md-8">
+                            <label asp-for="Baslik" class="form-label fw-semibold text-secondary">Etkinlik Başlığı <span
+                                class="text-danger">*</span></label>
+                                <input asp-for="Baslik" class="form-control" maxlength="255" required
+                                       placeholder="Etkinlik başlığını giriniz..." />
+                            </div>
 
-                
-                <div class="col-12">
-                    <label asp-for="UzunAciklama" class="form-label fw-semibold">Detaylı Açıklama (HTML Editor)</label>
-                    <textarea asp-for="UzunAciklama" id="UzunAciklama" class="form-control" rows="6"></textarea>
-                </div>
+                        
+                            <div class="col-md-4">
+                                <label asp-for="Kategori" class="form-label fw-semibold text-secondary">Kategori</label>
+                                <input asp-for="Kategori" class="form-control" placeholder="Örn: Konser, Tiyatro..." />
+                            </div>
 
-                
-                <div class="col-12">
-                    <label class="form-label fw-semibold">Etkinlik Görseli</label>
-                    <input type="file" name="resimDosyasi" class="form-control" accept=".jpg,.jpeg,.png,.webp" />
-                    <small class="text-muted"><i class="bi bi-info-circle me-1"></i>Maksimum 2MB (.jpg, .jpeg, .png, .webp)</small>
+                        
+                            <div class="col-12">
+                                <label asp-for="KisaAciklama" class="form-label fw-semibold text-secondary">Kısa
+                                    Açıklama</label>
+                                    <textarea asp-for="KisaAciklama" class="form-control" rows="2" maxlength="512"
+                                              placeholder="Listelerde görünecek kısa açıklama..."></textarea>
+                                </div>
+
+                        
+                                <div class="col-md-6">
+                                    <label asp-for="BaslangicTarihi" class="form-label fw-semibold text-secondary">Başlangıç
+                                        Tarihi ve Saati <span class="text-danger">*</span></label>
+                                        <input asp-for="BaslangicTarihi" type="datetime-local" class="form-control" required
+                                               value="@Model.BaslangicTarihi.ToString("yyyy-MM-ddTHH:mm")" />
+                                    </div>
+
+                        
+                                    <div class="col-md-6">
+                                        <label asp-for="BitisTarihi" class="form-label fw-semibold text-secondary">Bitiş Tarihi ve
+                                            Saati</label>
+                                            <input asp-for="BitisTarihi" type="datetime-local" class="form-control"
+                                                   value="@(Model.BitisTarihi.HasValue ? Model.BitisTarihi.Value.ToString("yyyy-MM-ddTHH:mm") : "")" />
+                                        </div>
+
+                        
+                                        <div class="col-12">
+                                            <label asp-for="UzunAciklama" class="form-label fw-semibold text-secondary">Detaylı
+                                                Açıklama</label>
+                                                <textarea asp-for="UzunAciklama" class="form-control" rows="8"
+                                                          placeholder="Etkinlik hakkında tüm detaylı içerikleri giriniz..."></textarea>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+
+            
+                                <div class="col-lg-4">
+
+                                    <div class="card border-0 shadow-sm p-4 bg-white mb-4">
+                                        <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                            <i class="bi bi-image me-1 text-primary"></i> Etkinlik Görseli
+                                        </h5>
+
                     
-                    @if (!string.IsNullOrEmpty(Model.ResimYolu))
-                    {
-                        <div class="mt-2">
-                            <small class="d-block text-muted mb-1">Mevcut Görsel:</small>
-                            <img src="@Model.ResimYolu" alt="Etkinlik Görseli" class="img-thumbnail" style="max-height: 100px;" />
-                        </div>
-                    }
-                </div>
+                                        <div class="text-center mb-3">
+                                            <div class="rounded-3 border p-2 bg-light d-flex align-items-center justify-content-center overflow-hidden"
+                                                 style="height: 180px;">
+                                                @if (!string.IsNullOrEmpty(Model.ResimYolu))
+                                                {
+                                                    <img src="@Model.ResimYolu" id="imgPreview"
+                                                         class="img-fluid rounded object-fit-cover w-100 h-100" alt="Mevcut Görsel" />
+                                                }
+                                                else
+                                                {
+                                                    <img src="" id="imgPreview" class="img-fluid rounded object-fit-cover w-100 h-100 d-none"
+                                                         alt="Görsel Önizleme" />
+                                                    <div id="noImageText" class="text-muted">
+                                                        <i class="bi bi-cloud-arrow-up fs-1 d-block mb-1 text-secondary"></i>
+                                                        <span class="small">Görsel Seçilmedi</span>
+                                                    </div>
+                                                }
+                                            </div>
+                                        </div>
+
+                    
+                                        <div class="mb-2">
+                                            <label class="form-label fw-semibold text-secondary small">Yeni Görsel Seç</label>
+                                            <input type="file" name="resimDosyasi" id="resimDosyasi" class="form-control"
+                                                   accept=".jpg,.jpeg,.png,.webp" onchange="previewImage(this);" />
+                                        </div>
+                                        <small class="text-muted" style="font-size: 0.78rem;">
+                                            <i class="bi bi-info-circle me-1"></i>Maksimum 2MB (.jpg, .jpeg, .png, .webp)
+                                        </small>
+                                    </div>
 
                 
-                <div class="col-12">
-                    <div class="form-check form-switch">
-                        <input asp-for="Durum" class="form-check-input" type="checkbox" role="switch" id="DurumSwitch" />
-                        <label class="form-check-label fw-semibold" for="DurumSwitch">Etkinliği Yayına Al (Aktif)</label>
+                                    <div class="card border-0 shadow-sm p-4 bg-white mb-4">
+                                        <h5 class="fw-bold text-dark mb-3 border-bottom pb-2">
+                                            <i class="bi bi-gear me-1 text-primary"></i> Yayın Ayarları
+                                        </h5>
+
+                                        <div class="form-check form-switch fs-5 mb-3">
+                                            <input asp-for="Durum" class="form-check-input" type="checkbox" role="switch" id="DurumSwitch"
+                                                   style="cursor: pointer;" />
+                                            <label class="form-check-label fs-6 fw-semibold text-dark ms-2" for="DurumSwitch"
+                                                   style="cursor: pointer;">
+                                                Etkinliği Yayına Al (Aktif)
+                                            </label>
+                                        </div>
+
+                                        <hr />
+
+                    
+                                        <div class="d-grid gap-2">
+                                            <button type="submit" class="btn btn-primary btn-lg fw-semibold shadow-sm">
+                                                <i class="bi bi-check-circle me-1"></i> @(isEdit ? "Değişiklikleri Kaydet" : "Etkinliği Kaydet")
+                                            </button>
+
+                                            <a href="/Yonetim/Index" class="btn btn-light text-secondary fw-semibold">İptal</a>
+
+                                            @if (isEdit)
+                                            {
+                                                <button type="button" class="btn btn-outline-danger mt-2 fw-semibold" id="btnFormSil"
+                                                        data-id="@Model.Id" data-baslik="@Model.Baslik">
+                                                    <i class="bi bi-trash me-1"></i> Bu Etkinliği Sil
+                                                </button>
+                                            }
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </form>
                     </div>
-                </div>
 
-                
-                <div class="col-12 d-flex justify-content-between align-items-center pt-3 border-top">
-                    <div>
-                        <a href="/Yonetim/Index" class="btn btn-outline-secondary">İptal</a>
-                        @if (Model.Id > 0)
-                        {
-                            <button type="button" class="btn btn-danger ms-2" id="btnFormSil" data-id="@Model.Id" data-baslik="@Model.Baslik">
-                                <i class="bi bi-trash me-1"></i> Sil
-                            </button>
+
+                    <script>
+
+                        function previewImage(input) {
+                            const preview = document.getElementById('imgPreview');
+                            const noImageText = document.getElementById('noImageText');
+
+                            if (input.files && input.files[0]) {
+                                const reader = new FileReader();
+                                reader.onload = function (e) {
+                                    preview.src = e.target.result;
+                                    preview.classList.remove('d-none');
+                                    if (noImageText) noImageText.classList.add('d-none');
+                                }
+                                reader.readAsDataURL(input.files[0]);
+                            }
                         }
-                    </div>
-                    <button type="submit" class="btn btn-primary fw-semibold">
-                        <i class="bi bi-check-circle me-1"></i> @(Model.Id > 0 ? "Değişiklikleri Kaydet" : "Etkinliği Kaydet")
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
 
+    
+                        document.getElementById("btnFormSil")?.addEventListener("click", function () {
+                            const id = this.getAttribute("data-id");
+                            const baslik = this.getAttribute("data-baslik");
 
-<script>
-    document.getElementById("btnFormSil")?.addEventListener("click", function () {
-        const id = this.getAttribute("data-id");
-        const baslik = this.getAttribute("data-baslik");
-
-        Swal.fire({
-            title: 'Emin misiniz?',
-            text: `"${baslik}" etkinliği kalıcı olarak silinecektir!`,
-            icon: 'warning',
-            showCancelButton: true,
-            confirmButtonColor: '#dc3545',
-            cancelButtonColor: '#6c757d',
-            confirmButtonText: 'Evet, Sil!',
-            cancelButtonText: 'İptal',
-            reverseButtons: true
-        }).then((result) => {
-            if (result.isConfirmed) {
-                window.location.href = `/Yonetim/Sil/${id}`;
-            }
-        });
-    });
-</script>
+                            Swal.fire({
+                                title: 'Emin misiniz?',
+                                text: `"${baslik}" etkinliği kalıcı olarak silinecektir!`,
+                                icon: 'warning',
+                                showCancelButton: true,
+                                confirmButtonColor: '#dc3545',
+                                cancelButtonColor: '#6c757d',
+                                confirmButtonText: 'Evet, Sil!',
+                                cancelButtonText: 'İptal',
+                                reverseButtons: true
+                            }).then((result) => {
+                                if (result.isConfirmed) {
+                                    window.location.href = `/Yonetim/Sil/${id}`;
+                                }
+                            });
+                        });
+                    </script>

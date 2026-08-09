@@ -17,97 +17,161 @@
     <title>Profil Bilgilerim - Organizasyon Merkezi</title>
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css">
+    <link rel="stylesheet" href="~/css/site.css">
 </head>
 
 <body class="bg-light">
-    <nav class="navbar navbar-expand-lg navbar-dark bg-dark">
+    
+    <nav class="navbar navbar-expand-lg navbar-dark bg-dark shadow-sm">
         <div class="container">
-            <a class="navbar-brand fw-bold" href="/Yonetim/Index">Organizasyon Merkezi</a>
+            <a class="navbar-brand fw-bold d-flex align-items-center gap-2" href="/Yonetim/Index">
+                <i class="bi bi-kanban text-primary"></i> Organizasyon Merkezi
+            </a>
             <div class="d-flex align-items-center text-white">
-                <span class="me-3">
+                <span class="me-3 small d-none d-md-inline">
                     Hoş geldin, <strong>@(string.IsNullOrEmpty(kullaniciAdi) ? "Kullanıcı" : kullaniciAdi)</strong>
                 </span>
-                <a href="/Yonetim/Index" class="btn btn-outline-light btn-sm me-2">
-                    <i class="bi bi-arrow-left me-1"></i>Yönetim Paneli
+                <a href="/Yonetim/Index" class="btn btn-outline-light btn-sm me-2 fw-semibold">
+                    <i class="bi bi-arrow-left me-1"></i> Yönetim Paneli
                 </a>
-                <a href="/Hesap/CikisYap" class="btn btn-outline-danger btn-sm">Çıkış Yap</a>
+                <a href="/Hesap/CikisYap" class="btn btn-outline-danger btn-sm fw-semibold">Çıkış Yap</a>
             </div>
         </div>
     </nav>
 
-    <div class="container mt-5" style="max-width: 700px;">
-        <div class="card shadow border-0">
-            <div class="card-header bg-primary text-white py-3">
-                <h4 class="mb-0"><i class="bi bi-person-gear me-2"></i>Profil Ayarları</h4>
+    <div class="container py-5">
+        
+        @if (TempData["Basari"] != null)
+        {
+            <div class="alert alert-success alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+                <i class="bi bi-check-circle-fill me-2 fs-5 align-middle"></i>@TempData["Basari"]
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
             </div>
-            <div class="card-body p-4">
+        }
 
-                @if (TempData["Basari"] != null)
-                {
-                    <div class="alert alert-success alert-dismissible fade show" role="alert">
-                        <i class="bi bi-check-circle-fill me-2"></i>@TempData["Basari"]
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        @if (ViewBag.Hata != null)
+        {
+            <div class="alert alert-danger alert-dismissible fade show border-0 shadow-sm mb-4" role="alert">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5 align-middle"></i>@ViewBag.Hata
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        }
+
+        <div class="row g-4">
+            
+            <div class="col-lg-4">
+                <div class="card border-0 shadow-sm p-4 text-center bg-white h-100">
+                    <div class="mb-3 position-relative d-inline-block mx-auto">
+                        <div class="bg-primary bg-gradient text-white rounded-circle d-flex align-items-center justify-content-center shadow mx-auto" style="width: 96px; height: 96px; font-size: 2.2rem; font-weight: 700;">
+                            @(string.IsNullOrEmpty(Model?.AdSoyad) ? "K" : Model.AdSoyad.Substring(0, 1).ToUpper())
+                        </div>
                     </div>
-                }
+                    <h4 class="fw-bold text-dark mb-1">@(Model?.AdSoyad ?? "Kullanıcı")</h4>
+                    <p class="text-muted small mb-3">@(Model?.Eposta ?? "ornek@domain.com")</p>
+                    
+                    <span class="badge bg-primary-subtle text-primary border border-primary-subtle px-3 py-2 rounded-pill fw-semibold mb-4 align-self-center">
+                        <i class="bi bi-shield-check me-1"></i> Sistem Yöneticisi
+                    </span>
 
-                @if (ViewBag.Hata != null)
-                {
-                    <div class="alert alert-danger alert-dismissible fade show" role="alert">
-                        <i class="bi bi-exclamation-triangle-fill me-2"></i>@ViewBag.Hata
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                    <hr class="text-muted opacity-25 my-2" />
+
+                    <div class="text-start mt-3">
+                        <div class="d-flex align-items-center mb-2 text-secondary small">
+                            <i class="bi bi-calendar3 me-2 text-primary fs-6"></i>
+                            <span>Doğum Tarihi: <strong>@(Model?.DogumTarihi.ToString("dd.MM.yyyy") ?? "-")</strong></span>
+                        </div>
+                        <div class="d-flex align-items-center text-secondary small">
+                            <i class="bi bi-person-badge me-2 text-primary fs-6"></i>
+                            <span>Kullanıcı ID: <strong>#@Model?.Id</strong></span>
+                        </div>
                     </div>
-                }
+                </div>
+            </div>
 
-                <form action="/Yonetim/Profil" method="post">
-                    <input type="hidden" asp-for="Id" />
-
-                    <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-person-vcard me-2"></i>Kişisel Bilgiler</h5>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Ad Soyad</label>
-                        <input type="text" asp-for="AdSoyad" class="form-control" placeholder="Adınız ve Soyadınız"
-                               required />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">E-posta Adresi</label>
-                        <input type="email" asp-for="Eposta" class="form-control" placeholder="ornek@domain.com"
-                               required />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Doğum Tarihi</label>
-                        <input type="date" asp-for="DogumTarihi" class="form-control"
-                               value="@(Model?.DogumTarihi.ToString("yyyy-MM-dd"))" required />
-                    </div>
-
-                    <hr class="my-4" />
-
-                    <h5 class="fw-bold mb-3 text-secondary"><i class="bi bi-shield-lock me-2"></i>Parola Değiştir</h5>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Mevcut Parola</label>
-                        <input type="password" name="eskiParola" class="form-control"
-                               placeholder="Mevcut parolanızı girin" />
-                    </div>
-
-                    <div class="mb-3">
-                        <label class="form-label fw-bold">Yeni Parola</label>
-                        <input type="password" name="yeniParola" class="form-control"
-                               placeholder="Yeni parolanızı girin" />
-                        <small class="text-muted d-block mt-1">
-                            <i class="bi bi-info-circle me-1"></i>Parola en az 8 karakter olmalı; büyük harf, küçük harf
-                            ve rakam içermelidir.
-                        </small>
+            
+            <div class="col-lg-8">
+                <div class="card border-0 shadow-sm p-4 bg-white">
+                    <div class="border-bottom pb-3 mb-4">
+                        <h4 class="fw-bold text-dark m-0 d-flex align-items-center gap-2">
+                            <i class="bi bi-person-gear text-primary"></i> Profil Ayarları
+                        </h4>
+                        <p class="text-muted small m-0 mt-1">Kişisel bilgilerinizi ve hesabınıza ait parolayı bu alandan güncelleyebilirsiniz.</p>
                     </div>
 
-                    <div class="d-flex justify-content-between align-items-center mt-4">
-                        <a href="/Yonetim/Index" class="btn btn-outline-secondary">İptal</a>
-                        <button type="submit" class="btn btn-primary px-4">
-                            <i class="bi bi-save me-1"></i>Bilgileri Kaydet
-                        </button>
-                    </div>
-                </form>
+                    <form action="/Yonetim/Profil" method="post">
+                        <input type="hidden" asp-for="Id" />
+
+                        
+                        <h6 class="fw-bold text-primary text-uppercase mb-3" style="letter-spacing: 0.5px; font-size: 0.82rem;">
+                            <i class="bi bi-person-vcard me-1"></i> Kişisel Bilgiler
+                        </h6>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">Ad Soyad</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-person"></i></span>
+                                    <input type="text" asp-for="AdSoyad" class="form-control border-start-0 bg-light" placeholder="Adınız ve Soyadınız" required />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">E-posta Adresi</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-envelope"></i></span>
+                                    <input type="email" asp-for="Eposta" class="form-control border-start-0 bg-light" placeholder="ornek@domain.com" required />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <label class="form-label fw-semibold text-secondary small">Doğum Tarihi</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-calendar-date"></i></span>
+                                    <input type="date" asp-for="DogumTarihi" class="form-control border-start-0 bg-light" value="@(Model?.DogumTarihi.ToString("yyyy-MM-dd"))" required />
+                                </div>
+                            </div>
+                        </div>
+
+                        <hr class="my-4 text-muted opacity-25" />
+
+                        
+                        <h6 class="fw-bold text-primary text-uppercase mb-3" style="letter-spacing: 0.5px; font-size: 0.82rem;">
+                            <i class="bi bi-shield-lock me-1"></i> Parola Güncelleme
+                        </h6>
+
+                        <div class="row g-3 mb-4">
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">Mevcut Parola</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-key"></i></span>
+                                    <input type="password" name="eskiParola" class="form-control border-start-0 bg-light" placeholder="" />
+                                </div>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label class="form-label fw-semibold text-secondary small">Yeni Parola</label>
+                                <div class="input-group">
+                                    <span class="input-group-text bg-light text-muted border-end-0"><i class="bi bi-lock"></i></span>
+                                    <input type="password" name="yeniParola" class="form-control border-start-0 bg-light" placeholder="" />
+                                </div>
+                            </div>
+
+                            <div class="col-12">
+                                <small class="text-muted d-block" style="font-size: 0.78rem;">
+                                    <i class="bi bi-info-circle me-1 text-primary"></i>Parolanızı değiştirmek istemiyorsanız bu alanları boş bırakabilirsiniz. Parola en az 8 karakter olmalı; büyük/küçük harf ve rakam içermelidir.
+                                </small>
+                            </div>
+                        </div>
+
+                        
+                        <div class="d-flex justify-content-end align-items-center gap-2 pt-3 border-top">
+                            <a href="/Yonetim/Index" class="btn btn-light text-secondary fw-semibold px-4">İptal</a>
+                            <button type="submit" class="btn btn-primary fw-semibold px-4 shadow-sm">
+                                <i class="bi bi-save me-1"></i> Bilgileri Kaydet
+                            </button>
+                        </div>
+                    </form>
+                </div>
             </div>
         </div>
     </div>
